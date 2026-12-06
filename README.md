@@ -32,7 +32,7 @@ lock:{items:["minecraft:paper"],components:{"minecraft:custom_name":"123"}}
 | `/function chestlock:key {pwd:"123"}` | 直接发一张名字为 `123` 的纸钥匙 |
 | `/function chestlock:check` | 查看身边容器锁了什么（`data get` 输出） |
 | `/function chestlock:unlock` | 强拆，不需要密码 |
-| `/function chestlock:reset` | 清内部 storage 状态 |
+| `/function chestlock:reset` | 删掉身边 3 格内所有容器的密码，箱子直接解锁 |
 
 ## 设计说明
 
