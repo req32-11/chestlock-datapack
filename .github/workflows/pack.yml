@@ -19,7 +19,9 @@ jobs:
         run: |
           test -f pack.mcmeta || { echo "缺少 pack.mcmeta"; exit 1; }
           test -d data || { echo "缺少 data 目录"; exit 1; }
-          python3 -c "import json,glob;[json.load(open(f,encoding='utf-8')) for f in glob.glob('data/**/*.json',recursive=True)];print('all json ok')"
+
+      - name: 静态检查（json / 函数引用 / 宏变量）
+        run: python3 tools/check_datapack.py
 
       - name: 打包成数据包 zip
         run: |
