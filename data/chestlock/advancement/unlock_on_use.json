@@ -1,0 +1,34 @@
+{
+  "criteria": {
+    "use": {
+      "trigger": "minecraft:any_block_use",
+      "conditions": {
+        "player": {
+          "equipment": {
+            "mainhand": {
+              "items": "minecraft:stick",
+              "components": {
+                "minecraft:custom_name": {
+                  "text": "0"
+                }
+              }
+            }
+          }
+        },
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": "#chestlock:lockable"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "chestlock:adv_unlock"
+  }
+}
