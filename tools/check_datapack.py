@@ -45,17 +45,17 @@ for name, lines in fns.items():
         if '$(' in raw and not line.startswith('$'):
             errors.append(f'{name}:{i} 含宏占位符但行首没有 $')
 
-# 3. macro arg consistency
+# 3. macro arg consistency: 调用方给的 key 必须等于被调函数声明的占位符
 for name, lines in fns.items():
-    for i, line in enumerate(lines, 1):
-        for m in re.findall(r'\$\(([a-zA-Z0-9_]+)\)', line):
-            pass
-    declared = set(re.findall(r'\$\(([a-zA-Z0-9_]+)\)', '\n'.join(lines)))
-    calls = re.findall(r'function\s+chestlock:[a-z_]+\s*\{([^}]*)\}', '\n'.join(lines))
-    for c in calls:
-        keys = set(re.findall(r'([a-zA-Z0-9_]+)\s*:\s*', c))
-        if keys != declared and declared:
-            errors.append(f'{name} 调用参数 {sorted(keys)} 与自身占位符 {sorted(declared)} 不一致')
+    text = '\n'.join(lines)
+    for m in re.finditer(r'function\s+chestlock:([a-z_]+)\s*\{([^}]*)\}', text):
+        target, args = m.group(1), m.group(2)
+        keys = set(re.findall(r'([a-zA-Z0-9_]+)\s*:', args))
+        if target not in fns:
+            continue
+        tdecl = set(re.findall(r'\$\(([a-zA-Z0-9_]+)\)', '\n'.join(fns[target])))
+        if keys != tdecl:
+            errors.append(f'{name} 调用 {target} 的参数 {sorted(keys)} 与其占位符 {sorted(tdecl)} 不一致')
 
 # 4. referenced functions exist
 for name, lines in fns.items():
