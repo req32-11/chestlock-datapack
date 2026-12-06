@@ -1,56 +1,50 @@
-# 箱子锁数据包 · Minecraft 26.1.2
+# 箱子锁数据包 · Minecraft 26.1.2（NeoForge 26.1.2.129）
 
-纸当钥匙、命令当锁。不依赖任何模组。
+纸当钥匙，铁锭当锁，木棍（名 `0`）当撬棍。
 
-## 原理（26.1.2 已改字段名，这版写对了）
+## 装法
 
-`net.minecraft.world.LockCode` 在 26.1.2 是：
+把 `chestlock-26.1.2.zip` 丢进 `存档/datapacks/`，进游戏 `/reload`。
 
-```java
-public final class LockCode extends Record {
-    private final ItemPredicate predicate;
-    public static final String TAG_LOCK = "lock";
-    public boolean canUnlock(Player);
-}
+## 上锁（手势）
+
+1. 铁砧给铁锭改名，名字就是密码（如 `123`）；
+2. 手持这块铁锭，右键容器（**别按 Shift**，潜行会跳过方块交互）；
+3. 提示上锁成功，箱子从此要同名纸才能开。
+
+## 撬锁（v11）
+
+1. 铁砧把木棍改名成 `0`（铁砧产出 `{"text":"0"}` 组件，判定只认这个形态）；
+2. 手持木棍右键任意上锁容器 → 锁被删，提示 `[已解锁] 锁被撬开了`；
+3. 再点一下即可打开（第一次点击会先响原版"容器被锁住"）。
+
+## 指令
+
+| 指令 | 作用 |
+| --- | --- |
+| `/function chestlock:lock {pwd:"123"}` | 身边 3 格内最近容器上锁 |
+| `/function chestlock:key {pwd:"123"}` | 发一张密码纸 |
+| `/function chestlock:check` | 查看当前锁 |
+| `/function chestlock:unlock` | 强拆（不校验密码） |
+| `/function chestlock:reset` | 删掉身边所有容器的密码 |
+| `/function chestlock:status` | 内部 storage 排查 |
+
+## 判定规则
+
+- 半径 2.9（站 2 格内有效），超距提示"距离过远，请靠近再试"；
+- 非容器方块一律无效；
+- 容器白名单在 `data/chestlock/tags/block/lockable.json`（27 种）。
+
+## 实现要点
+
+- 锁写入 `lock:{items:["minecraft:paper"],components:{"minecraft:custom_name":"<密码>"}}`（26.1.2 已废弃老 `Lock` 字符串）；
+- 手势靠 advancement 触发器 `minecraft:any_block_use`，容器 `useWithoutItem` 恒返回 SUCCESS，所以锁着的箱子照样触发；
+- `advancement` 的 `location` 必须是**数组**，写成单个对象会整份解析失败；
+- 包内不得出现 `return`，否则 `/function` 会回显 `returned 0`。
+
+## 本地构建
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
-
-- 字段名是 **`lock`**（小写），老的 `Lock:"123"` 已经没人读了
-- 值不是字符串，而是 **`ItemPredicate`**：`{items, count, components}`
-- `DataComponentMatchers` 匹配 `custom_name`，所以钥匙必须是**名字正好等于密码的纸**
-
-写入的写法：
-
-```
-lock:{items:["minecraft:paper"],components:{"minecraft:custom_name":"123"}}
-```
-
-## 命令
-
-| 命令 | 作用 |
-|---|---|
-| `/function chestlock:lock {pwd:"123"}` | 给身边 3 格内最近的容器上锁 |
-| `/function chestlock:key {pwd:"123"}` | 直接发一张名字为 `123` 的纸钥匙 |
-| `/function chestlock:check` | 查看身边容器锁了什么（`data get` 输出） |
-| `/function chestlock:unlock` | 强拆，不需要密码 |
-| `/function chestlock:reset` | 删掉身边 3 格内所有容器的密码，箱子直接解锁 |
-
-## 设计说明
-
-- **不用视线采样，改成半径扫描**：以玩家为原点，79 个点（-2..2 x/z、-2..1 y，半径 ≤2.9）按距离升序，
-  命中最近的一个容器就锁，`hit` 标记保证只锁一个
-- **没有 `return`**：`/function` 不会打印 `returned 0` 这类中间值
-- 钥匙别用铁砧改名，直接用 `key` 命令发，避免组件样式对不上
-
-## 自动打包
-
-push `main` 或手动 `workflow_dispatch` → 校验结构 + 静态检查 + 打包 `chestlock-26.1.2.zip`；
-打 `v*` tag 时自动发 Release。
-
-## 手势上锁（v10）
-
-手里拿一块**用铁砧改过名的铁锭**，对容器右键即可上锁 —— 不需要任何指令。
-
-- 触发条件（advancement `chestlock:lock_on_use`）：`minecraft:any_block_use` + 主手铁锭 + 目标方块在 `#chestlock:lockable`
-- 密码来源：主手铁锭的 `minecraft:custom_name` 组件，原样抄进 `lock` 的 `ItemPredicate`
-- 每次触发后自动 `advancement revoke @s only`，可无限次使用
-- ⚠️ 潜行（Shift）+ 手上拿东西时，原版会直接跳过方块交互（`ServerPlayerGameMode.useItemOn` 里 `isSecondaryUseActive` 分支），任何触发器都收不到，所以潜行右键没有反应
+产物 `chestlock-26.1.2.zip` 在仓库根。
