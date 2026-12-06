@@ -1,1 +1,9 @@
 execute if block ~ ~ ~ #chestlock:lockable unless data storage chestlock:state {hit:1b} run function chestlock:do_unlock
+execute if block ~ ~ ~ minecraft:chest unless data storage chestlock:state {hit:1b} run function chestlock:do_unlock
+execute if block ~ ~ ~ minecraft:trapped_chest unless data storage chestlock:state {hit:1b} run function chestlock:do_unlock
+execute if block ~ ~ ~ minecraft:barrel unless data storage chestlock:state {hit:1b} run function chestlock:do_unlock
+execute if block ~ ~ ~ minecraft:shulker_box unless data storage chestlock:state {hit:1b} run function chestlock:do_unlock
+execute if block ~ ~ ~ minecraft:hopper unless data storage chestlock:state {hit:1b} run function chestlock:do_unlock
+execute if block ~ ~ ~ minecraft:dropper unless data storage chestlock:state {hit:1b} run function chestlock:do_unlock
+execute if block ~ ~ ~ minecraft:dispenser unless data storage chestlock:state {hit:1b} run function chestlock:do_unlock
+execute if block ~ ~ ~ minecraft:furnace unless data storage chestlock:state {hit:1b} run function chestlock:do_unlock
