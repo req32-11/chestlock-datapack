@@ -1,0 +1,32 @@
+name: pack
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  MC_VERSION: 26.1.2
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 校验数据包结构
+        run: |
+          test -f pack.mcmeta || { echo "缺少 pack.mcmeta"; exit 1; }
+          test -d data || { echo "缺少 data 目录"; exit 1; }
+          python3 -c "import json,glob;[json.load(open(f,encoding='utf-8')) for f in glob.glob('data/**/*.json',recursive=True)];print('all json ok')"
+
+      - name: 打包成数据包 zip
+        run: |
+          zip -r "chestlock-${MC_VERSION}.zip" pack.mcmeta data
+          unzip -l "chestlock-${MC_VERSION}.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chestlock-${{ env.MC_VERSION }}
+          path: chestlock-${{ env.MC_VERSION }}.zip
+          if-no-files-found: error
