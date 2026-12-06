@@ -29,7 +29,7 @@ for f in glob.glob(os.path.join(fn_dir, '*.mcfunction')):
 macros = {n for n, lines in fns.items() if any(l.startswith('$') for l in lines)}
 print('宏函数:', sorted(macros))
 
-known_cmds = {'execute', 'data', 'title', 'return', 'function', 'scoreboard', 'tellraw', 'say'}
+known_cmds = {'execute', 'data', 'title', 'return', 'function', 'scoreboard', 'tellraw', 'say', 'give'}
 
 for name, lines in fns.items():
     for i, raw in enumerate(lines, 1):

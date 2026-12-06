@@ -1,38 +1,47 @@
-# 箱子锁数据包 · 26.1.2
+# 箱子锁数据包 · Minecraft 26.1.2
 
-## 一句话玩法
+纸当钥匙、命令当锁。不依赖任何模组。
 
-把纸或铁锭用**铁砧**改名成你的密码，右键箱子就是钥匙。
-箱子被锁上之后，只有名称和密码一模一样的物品才能打开它。
+## 原理（26.1.2 已改字段名，这版写对了）
 
-## 命令（站到箱子前 1~2 格、准星对着箱子执行）
+`net.minecraft.world.LockCode` 在 26.1.2 是：
 
-| 做什么 | 命令 |
-| --- | --- |
-| 上锁 | `/function chestlock:lock {pwd:"123456"}` |
-| 查看锁和密码 | `/function chestlock:check` |
-| 忘了密码，强制解锁 | `/function chestlock:unlock` |
+```java
+public final class LockCode extends Record {
+    private final ItemPredicate predicate;
+    public static final String TAG_LOCK = "lock";
+    public boolean canUnlock(Player);
+}
+```
 
-**距离限制**：三项操作都只认 2 格以内的箱子。视线里 2 格内没有容器时，屏幕会提示
-「距离过远，请靠近箱子再试」，不会瞎锁远处的方块。
+- 字段名是 **`lock`**（小写），老的 `Lock:"123"` 已经没人读了
+- 值不是字符串，而是 **`ItemPredicate`**：`{items, count, components}`
+- `DataComponentMatchers` 匹配 `custom_name`，所以钥匙必须是**名字正好等于密码的纸**
 
-## 标准流程
+写入的写法：
 
-1. 走到箱子前，1~2 格，准星对着箱子。
-2. 执行上锁命令，屏幕上会提示「[已上锁] 123456」。
-3. 拿一张纸（或一个铁锭），放进铁砧，把名字改成 123456。
-4. 拿着改好名的纸右键箱子 —— 直接打开。
-5. 名字不对的物品右键，箱子打不开。
+```
+lock:{items:["minecraft:paper"],components:{"minecraft:custom_name":"123"}}
+```
 
-## 注意
+## 命令
 
-- 密码只用数字和字母，别用引号和反斜杠，否则命令会解析失败。
-- 靠原版容器的 `Lock` 字段实现，所以是真的打不开，不是假装。
-- 适用于箱子、陷阱箱、木桶、潜影盒、漏斗、发射器、投掷器、熔炉、烟熏炉、
-  高炉、酿造台。
-- 装法：存档目录 `/datapacks/` 下面放这个 zip，然后 `/reload`。
+| 命令 | 作用 |
+|---|---|
+| `/function chestlock:lock {pwd:"123"}` | 给身边 3 格内最近的容器上锁 |
+| `/function chestlock:key {pwd:"123"}` | 直接发一张名字为 `123` 的纸钥匙 |
+| `/function chestlock:check` | 查看身边容器锁了什么（`data get` 输出） |
+| `/function chestlock:unlock` | 强拆，不需要密码 |
+| `/function chestlock:reset` | 清内部 storage 状态 |
+
+## 设计说明
+
+- **不用视线采样，改成半径扫描**：以玩家为原点，79 个点（-2..2 x/z、-2..1 y，半径 ≤2.9）按距离升序，
+  命中最近的一个容器就锁，`hit` 标记保证只锁一个
+- **没有 `return`**：`/function` 不会打印 `returned 0` 这类中间值
+- 钥匙别用铁砧改名，直接用 `key` 命令发，避免组件样式对不上
 
 ## 自动打包
 
-推 `main` 分支或打 `v*` 标签，GitHub Actions 会自动校验并打包；
-打标签时还会自动发布到 Release 资产。
+push `main` 或手动 `workflow_dispatch` → 校验结构 + 静态检查 + 打包 `chestlock-26.1.2.zip`；
+打 `v*` tag 时自动发 Release。
