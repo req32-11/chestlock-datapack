@@ -45,3 +45,12 @@ lock:{items:["minecraft:paper"],components:{"minecraft:custom_name":"123"}}
 
 push `main` 或手动 `workflow_dispatch` → 校验结构 + 静态检查 + 打包 `chestlock-26.1.2.zip`；
 打 `v*` tag 时自动发 Release。
+
+## 手势上锁（v10）
+
+手里拿一块**用铁砧改过名的铁锭**，对容器右键即可上锁 —— 不需要任何指令。
+
+- 触发条件（advancement `chestlock:lock_on_use`）：`minecraft:any_block_use` + 主手铁锭 + 目标方块在 `#chestlock:lockable`
+- 密码来源：主手铁锭的 `minecraft:custom_name` 组件，原样抄进 `lock` 的 `ItemPredicate`
+- 每次触发后自动 `advancement revoke @s only`，可无限次使用
+- ⚠️ 潜行（Shift）+ 手上拿东西时，原版会直接跳过方块交互（`ServerPlayerGameMode.useItemOn` 里 `isSecondaryUseActive` 分支），任何触发器都收不到，所以潜行右键没有反应
